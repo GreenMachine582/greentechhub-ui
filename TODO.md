@@ -48,6 +48,16 @@ component work.
   - Then greentechhub-fastapi's `AuditViews` builds the state and answers `partial=rows`, and `audit_page.html` moves
     onto `gth_data_table`, dropping its `gth_table_load_more(select=...)` row. Release order: ui, then fastapi.
 
+### Local single-user apps
+For a local tool with one user and no sign-in that scans folders and runs long jobs.
+- [ ] Hosted apps: browsing and moving files on the *user's* machine when the server is elsewhere. With
+  `gth_folder_picker` the server browses its own disk, which is the user's only while the app runs locally. With no
+  install, only the File System Access API can do it, and only in Chromium desktop browsers (Chrome, Edge):
+  - `showDirectoryPicker({mode: "readwrite"})` gives directory handles, never paths
+  - the handles are kept in IndexedDB, and the browser asks again for permission each session
+  - a client-side executor runs the server's plan (list, hash, move, rename) on those handles and reports progress
+  - Firefox and Safari can't write, so they need a small local agent, or the app run locally
+
 ### Ideas — not scheduled
 - Settings nav: highlight the section in view — a scrollspy that re-observes sections after an htmx swap (Bootstrap's
   ScrollSpy keeps references to the swapped-out elements)
@@ -89,15 +99,12 @@ land before it takes v0.19 or later.
 - [ ] Decide on the navbar color-mode change — accept the light navbar in light mode, or pin `navbar_theme="dark"`
 
 ### PyFinBot
-It pins v0.19 and already mounts `static_dirs()` and calls `install()`. It moves to this release (core v0.16,
-fastapi v0.18) in its user-accounts PR (PyFinBot #114). That brings:
-- htmx 2 only. Its templates use none of the 2.x changes ([docs/htmx2.md › Upgrading a
-  service](docs/htmx2.md#upgrading-a-service)).
-- `pluralise` for its `_plural` helpers.
-- The read-only, typed profile fields for Authentik sign-ins.
+It pins v0.20 (with core v0.16 and fastapi v0.18, since PyFinBot #114): it mounts `static_dirs()`, calls
+`install()` and runs on htmx 2 only. Its Authentik sign-ins get the read-only, typed profile fields; `pluralise`
+replaced its `_plural` helpers (#115); and `gth_timeline` is the dashboard's activity feed over its audit entries
+(#116).
 
-What's left after that is adoption, each a PR tracked in PyFinBot's `todo.md`. `gth_timeline` is one example, for
-an audit activity feed.
+What's left is adopting each release's new pieces, a PR each in PyFinBot's `todo.md`.
 
 ### GreenTechHub
 - [ ] Adopt `theme/` for brand consistency

@@ -2,42 +2,97 @@
 
 # Contributing
 
-## Branches
+<!-- >>> repo-kit: branches -->
+## 🔀 Branches
 
 ```
-feat/x ─┐                                    release-please (on main)
-fix/y  ─┼─PR (squash, conventional title)──▶ dev ──PR (merge commit)──▶ main ──▶ release PR
-docs/z ─┘                                                                          │ merge
-                                             dev ◀── back-merge ────── tag vX.Y.Z + GitHub Release
+feat/x ──commits──► draft PR to dev ──► ready ──► checks pass ──► merge commit ──► dev
+                                                                                    │
+           tag vX.Y.Z ◄── release PR merged ◄── dev → main PR ◄─────────────────────┘
+               │
+               └──► main merged back into dev
 ```
 
-- **`main`** only ever holds released code. Consumers pin tags (`…@vX.Y.Z`), never branches.
-- **`dev`** is the integration branch and the default branch: open feature PRs against it.
-- **Feature branches**: `feat/…`, `fix/…`, `docs/…`, `refactor/…`, `chore/…`, `ci/…` — short-lived, one topic each.
+- **`dev`** is the default branch and the base for feature PRs.
+- **`main`** only holds released code, and only takes release PRs from `dev`. Consumers pin tags (`…@vX.Y.Z`),
+  never branches.
+- Neither takes a direct push: every change goes through a PR, merged with a **merge commit**.
+- Branches are named `<type>/<short-description>` (`feat/folder-picker`, `docs/adoption`), using the commit types
+  below. Each holds one topic and lives until its PR merges.
+- One branch is one worktree: `rk wt start <branch>` creates both and sets the worktree up. When the PR has merged,
+  `rk wt done <branch>` removes them.
+<!-- <<< repo-kit: branches -->
 
-## Pull requests
+<!-- >>> repo-kit: pull-requests -->
+## 📬 Pull requests
 
-- Into **`dev`**: squash-merged. The **PR title** must be a [conventional commit](https://www.conventionalcommits.org/)
-  (checked by `pr-title`) — it becomes the single commit on `dev` and the line in the changelog:
-  `feat(tree): lazy children`, `fix(toast): readable close button`, `docs: …`. Breaking: `feat!: …` plus a
-  `BREAKING CHANGE:` note in the description.
-- Into **`main`**: a release PR from `dev`, merged with a **merge commit** (not squash) so each conventional
-  commit reaches release-please.
-- Required checks: `test`, `e2e`, plus `pr-title` on PRs into dev.
-  Approvals aren't required (solo maintainer — GitHub doesn't count self-approval).
+- A PR is one topic, made of related commits. Code and the docs that describe it go in the same PR.
+- Open it as a **draft**, and mark it ready when it's done. Only ready PRs are kept current by the PR bot, which
+  merges the base in when it moves. Add the `wip` label to a ready PR under rework.
+- Update an open PR by adding commits, or by merging its base in with `rk wt sync`. Never rebase or force-push:
+  others may have the branch, or have chained a PR on it.
 
-## Releasing
+### Commits
 
-1. Open a PR `dev` → `main` ("release: …"), wait for CI, merge (merge commit).
-2. release-please opens or updates **`chore(main): release X.Y.Z`** on `main`: the version bump
-   (`pyproject.toml`) and the new `CHANGELOG.md` section, computed from the commits — `feat` → minor, `fix` /
-   `perf` / `build` → patch (docs, refactor, tests, CI and chores alone never cut a release); while below 1.0
-   a breaking change bumps the minor.
-3. Review the notes, merge it (it's opened by the `gth-release-bot` GitHub App, so CI runs on it). That tags `vX.Y.Z`, publishes the [GitHub Release](../../releases) with the same
-   notes, and merges `main` back into `dev`.
+PRs are merged with a merge commit, so every commit lands on `dev` as written and release-please reads each one.
+**Every commit** must be a [Conventional Commit](https://www.conventionalcommits.org), with a first line of at most
+100 characters and a body that explains why. Merge commits are skipped by the `commits` check. `rk install --hooks` runs the same check on each
+commit, before it's made.
 
-Never bump versions or edit released `CHANGELOG.md` sections by hand, and never move a `v*` tag (the tag ruleset
-blocks it).
+| Type | For | In the changelog |
+|---|---|---|
+| `feat` | New behaviour | Yes (minor bump) |
+| `fix` | Something that was broken | Yes (patch) |
+| `perf` | Faster or lighter, same behaviour | Yes (patch) |
+| `build` | Tooling and dependencies | Yes (patch) |
+| `docs` | Documentation only | No |
+| `refactor` | Restructuring with the same behaviour | No |
+| `test` | Tests only | No |
+| `ci` | GitHub Actions workflows | No |
+| `chore` | Housekeeping that changes no behaviour | No |
+| `style` | Formatting only | No |
+| `revert` | Undoing an earlier commit | Yes |
+
+A breaking change is `feat!:` (or any type with `!`), plus a `BREAKING CHANGE:` footer in that commit's body
+explaining what to change.
+
+### PR titles
+
+PR titles are **not** Conventional Commits: write a plain sentence, such as `Add the folder picker`. The merge commit carries the title, and release-please reads a conventional line there as one more change, so a `feat: …` title would list that change twice. GitHub suggests a one-commit PR's subject as its title, so rewrite it. Release PRs (`release: …`, `chore(main): release …`) are allowed.
+<!-- <<< repo-kit: pull-requests -->
+
+<!-- >>> repo-kit: chained-prs -->
+## 🔗 Several PRs at once
+
+Small PRs are reviewed faster and conflict less. When one piece of work builds on another, chain them instead of
+opening one big PR:
+
+1. `feat/a` → a PR into `dev`.
+2. `rk wt start feat/b --from feat/a` → a PR with **base `feat/a`**. Its diff shows only B's commits, and the checks
+   run on it as usual.
+3. Merge A. GitHub deletes `feat/a` and retargets B's PR to `dev` by itself. B already holds A's commits
+   (merge commits keep them), so nothing conflicts and nothing needs rebasing.
+4. Merge B, and so on down the chain.
+
+Merge the chain in order, starting from the PR nearest `dev`: merging B first would land A's commits with
+it. To pick up a fix made in A after B was branched, merge `feat/a` into `feat/b`.
+<!-- <<< repo-kit: chained-prs -->
+
+<!-- >>> repo-kit: releasing -->
+## 🚢 Releasing
+
+Release whenever `dev` is worth shipping. There's no fixed cadence.
+
+1. Open a PR from `dev` to `main`, titled `release: …`. Wait for the checks, and merge it with a merge commit.
+2. release-please opens or updates **`chore(main): release X.Y.Z`** on `main`, with the version bump and the new
+   `CHANGELOG.md` section worked out from the commits. It's opened by the `gth-release-bot` GitHub App, so the
+   checks run on it.
+3. Review the notes and merge it. That tags `vX.Y.Z`, publishes the GitHub Release with the same notes, and merges
+   `main` back into `dev`.
+
+Never bump a version or edit a released `CHANGELOG.md` section by hand, and never move a `v*` tag: consumers pin
+exact tags.
+<!-- <<< repo-kit: releasing -->
 
 ## Developing against local GTH repos
 
@@ -50,8 +105,18 @@ them. Details, invariants and the release order:
 
 ## Rules
 
-Repository rulesets (source of truth: [`.github/rulesets/`](.github/rulesets/), applied with
-`scripts/apply-rulesets.sh`): `main` and `dev` need a PR and green checks, no force-push or deletion; `v*` tags
-can't be moved or deleted, and only release-please (the `gth-release-bot` app) creates them. In an emergency the admin can merge a PR past failing checks (a logged bypass) — but
-nobody, admin included, can push straight to `main` or `dev`. Use the bypass for fixing a broken pipeline, not
-for skipping one.
+GitHub settings and rulesets come from [`.repo-kit.toml`](.repo-kit.toml), through
+[repo-kit](https://github.com/GreenMachine582/repo-kit/blob/main/docs/rulesets.md). `rk github diff` shows any drift,
+and `rk github apply` (an authenticated `gh` with admin rights, never in CI) applies it:
+
+| What | Sets |
+|---|---|
+| Repo settings | Default branch `dev`, merge commits only (no squash or rebase), delete the branch on merge, the **Update branch** button, auto-merge, immutable releases |
+| `repo-kit: dev` | A PR with a merge commit, green required checks, signed commits, no force-push or deletion |
+| `repo-kit: main` | The same, on `main` |
+| `repo-kit: tags` | `v*` tags can't be moved or deleted, and only `gth-release-bot` creates them |
+
+In an emergency the admin can merge a PR past failing checks (a logged bypass), but nobody, admin included, can push
+straight to `main` or `dev`. Use the bypass to fix a broken pipeline, not to skip one.
+
+`rk branches prune` cleans up branches after merges. It's a dry run by default, and `--apply` deletes.
