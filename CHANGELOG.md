@@ -5,6 +5,21 @@ change bumps the minor version). From v0.9.0 on, entries are written by
 [release-please](https://github.com/googleapis/release-please) from conventional commits; the same notes are
 published as [GitHub Releases](https://github.com/GreenMachine582/greentechhub-ui/releases).
 
+## [0.21.0](https://github.com/GreenMachine582/greentechhub-ui/compare/v0.20.0...v0.21.0) (2026-11-30)
+
+
+### Features
+
+* **audit:** activity_page.html timeline ([#146](https://github.com/GreenMachine582/greentechhub-ui/issues/146)) ([c1f7307](https://github.com/GreenMachine582/greentechhub-ui/commit/c1f7307eac24bcff6e2a67d711e8705d86c74502))
+* **forms:** gth_folder_picker ([#148](https://github.com/GreenMachine582/greentechhub-ui/issues/148)) ([256afde](https://github.com/GreenMachine582/greentechhub-ui/commit/256afdef5a3470aab90a3c0d6a8214b7a0da966e))
+* **jobs:** gth_job_status ([#147](https://github.com/GreenMachine582/greentechhub-ui/issues/147)) ([f64b018](https://github.com/GreenMachine582/greentechhub-ui/commit/f64b0182d617f5ca17e5991b03b0494f9c2b8aef))
+
+
+### Build
+
+* **deps:** greentechhub-core v0.17.0, greentechhub-fastapi v0.19.0 ([19d20a3](https://github.com/GreenMachine582/greentechhub-ui/commit/19d20a3e0810cd6a4256cea13fbe3f47c232c895))
+* **deps:** greentechhub-core v0.18.0, greentechhub-fastapi v0.19.1 ([ab35a9f](https://github.com/GreenMachine582/greentechhub-ui/commit/ab35a9fdc197ee965873484f8ed0cb49a09bf79a))
+
 ## [0.20.0](https://github.com/GreenMachine582/greentechhub-ui/compare/v0.19.0...v0.20.0) (2026-10-23)
 
 
