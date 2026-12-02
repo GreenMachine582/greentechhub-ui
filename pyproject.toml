@@ -4,7 +4,11 @@ name = "greentechhub-ui"
 version = "0.21.0"
 description = "Shared UI framework for the GreenTechHub ecosystem"
 requires-python = ">=3.12"
-dependencies = ["jinja2>=3.1"]
+dependencies = [
+    "jinja2>=3.1",
+    # Windows does not provide an IANA time-zone database for zoneinfo.
+    "tzdata; sys_platform == 'win32'",
+]
 
 [project.optional-dependencies]
 dev = [
@@ -21,7 +25,7 @@ playground = [
     "uvicorn[standard]>=0.23",
     "python-multipart>=0.0.9",
     # the FastAPI half of the setup helpers (hx_response, ui_context, mount_static_dirs);
-    # gth-ui itself never imports it — runtime deps stay jinja2 only
+    # gth-ui itself never imports it at runtime
     "greentechhub-fastapi @ git+https://github.com/GreenMachine582/greentechhub-fastapi.git@v0.19.1",
 ]
 e2e = ["pytest-playwright>=0.4"]
