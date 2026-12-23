@@ -113,6 +113,7 @@ gth_table(headers, table_class="", tbody_id=None)          {# shell: <table><the
 gth_table_body(rows, empty_message="Nothing here yet.", colspan=1)  {# tbody rows via {% call(row) %}; renders gth_empty_state automatically when rows is empty #}
 
 {# empty_state.html — optional {% call %} action-slot (e.g. a retry button) #}
+{# icon: a Bootstrap icon name without the "bi-" prefix, e.g. "lock" #}
 gth_empty_state(message, icon=None, empty_class="")
 
 {# pagination.html — matches an HTMX "load more" pattern: hx-target="closest .gth-pagination",
