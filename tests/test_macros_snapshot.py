@@ -252,6 +252,15 @@ def test_empty_state_with_action():
     assert_snapshot(rendered, "empty_state_with_action")
 
 
+def test_empty_state_with_icon():
+    rendered = _render(
+        """{% from "empty_state.html" import gth_empty_state %}
+        {{ gth_empty_state("No access.", icon="lock") }}"""
+    )
+    assert '<i class="bi bi-lock"></i>' in rendered
+    assert ">lock<" not in rendered
+
+
 def test_pagination_with_next():
     rendered = _render(
         """{% from "pagination.html" import gth_pagination %}
